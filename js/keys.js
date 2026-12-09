@@ -4,7 +4,7 @@
 //      setting, including when it changes while the page is open.
 //   ←  on an article page, follows the link back to the index.
 //   ?  shows a box listing these keys; any key or click closes it.
-//   Space  toggles the light rays in the frame around the page (js/rays.js).
+//   r  toggles the light rays in the frame around the page (js/rays.js).
 //      They start on; turning them off is kept in localStorage. Never on
 //      when the system asks for reduced motion, or on a touch screen.
 // Loaded in <head> so a dark page does not paint light first. Keys pressed
@@ -13,9 +13,9 @@
   var root = document.documentElement;
   var KEY = "theme";
   var RAYS = "rays";
-  // No rays on touch screens: phones have no Space key to turn them off, and
-  // a full-screen shader costs battery there.
-  var still = window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches;
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)");
+  var still = motion.matches;
+  var raysWanted = true;
 
   function rays(on) {
     if (on && !still) {
@@ -26,10 +26,19 @@
   }
 
   try {
-    rays(localStorage.getItem(RAYS) !== "off");
+    raysWanted = localStorage.getItem(RAYS) !== "off";
   } catch (e) {
-    rays(true);
+    raysWanted = true;
   }
+  rays(raysWanted);
+  motion.addEventListener("change", function (event) {
+    still = event.matches;
+    rays(raysWanted);
+    if (help) {
+      help.remove();
+      help = null;
+    }
+  });
 
   function apply(theme) {
     if (theme === "dark") {
@@ -72,7 +81,7 @@
       help.className = "keys-help";
       var rows = [["d", "dark or light"]];
       if (!still) {
-        rows.push(["Space", "light rays on or off"]);
+        rows.push(["r", "light rays on or off"]);
       }
       if (document.querySelector(".article__nav a")) {
         rows.push(["←", "back to the index"]);
@@ -119,9 +128,9 @@
       try {
         localStorage.setItem(KEY, next);
       } catch (e) {}
-    } else if (ev.key === " " && !still && t.tagName !== "BUTTON") {
-      ev.preventDefault();
+    } else if (ev.key === "r" && !still) {
       var on = !root.hasAttribute("data-rays");
+      raysWanted = on;
       rays(on);
       try {
         localStorage.setItem(RAYS, on ? "on" : "off");

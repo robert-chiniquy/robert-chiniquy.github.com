@@ -55,7 +55,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* With the rays on (the Space key, js/rays.js) the page pulls in from the
+/* With the rays on (the r key, js/rays.js) the page pulls in from the
    viewport edges so the frame shows around it, and the rays draw on a canvas
    behind the page. */
 :root[data-rays] body {
@@ -180,6 +180,108 @@ img {
   letter-spacing: 0.01em;
 }
 
+/* The statement and the page occupy separate sheets over the frame. */
+body:has(.statement) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto 1fr;
+  padding: 0;
+  background: transparent;
+  isolation: isolate;
+}
+
+body:has(.statement)::before {
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 2 / 7;
+  background: var(--ground);
+  border-radius: 1.25rem;
+}
+
+.site-header--card:has(.statement),
+.site-header--card:has(.statement) .site-header__main,
+.site-header--card:has(.statement) .site-header__bio {
+  display: contents;
+}
+
+.statement {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  width: 90%;
+  max-width: 64rem;
+  margin: 0 0 1.5rem;
+  padding: clamp(2rem, 6vw, 5rem);
+  padding-left: calc(clamp(2rem, 6vw, 5rem) + 0.6em);
+  background: #000;
+  color: #aaa;
+  border-radius: 1.25rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(1.7rem, 3.7vw, 2.95rem);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: right;
+  text-indent: -0.6em;
+}
+
+@supports (animation-timeline: scroll()) and (animation-range: 0px 160px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .statement {
+      animation: close-statement-gap linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 160px;
+    }
+
+    body:has(.statement) .rays {
+      animation: brighten-rays linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 160px;
+    }
+
+    @keyframes close-statement-gap {
+      from { margin-top: 5.4rem; margin-bottom: 12.6rem; }
+      to { margin-top: 0; margin-bottom: 1.5rem; }
+    }
+
+    @keyframes brighten-rays {
+      from { opacity: 0.05; }
+      to { opacity: 1; }
+    }
+  }
+}
+
+.site-header--card:has(.statement) .site-header__name,
+.site-header--card:has(.statement) .site-header__links,
+.site-header--card:has(.statement) .site-header__bio > p,
+.site-header--card:has(.statement) .site-header__card,
+body:has(.statement) > main {
+  position: relative;
+  grid-column: 1;
+  margin-left: 2rem;
+  margin-right: 2rem;
+}
+
+.site-header--card:has(.statement) .site-header__name { grid-row: 2; margin-top: 1.5rem; }
+.site-header--card:has(.statement) .site-header__links { grid-row: 3; }
+.site-header--card:has(.statement) .site-header__bio > p { grid-row: 4; color: #808080; font-size: var(--type-title); font-style: italic; }
+.site-header--card:has(.statement) .site-header__card { grid-row: 5; }
+body:has(.statement) > main { grid-row: 6; grid-column: 1 / -1; border-top: 1px solid; }
+
+@media (min-width: 56rem) {
+  body:has(.statement) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  }
+
+  .site-header--card:has(.statement) .site-header__card {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    align-self: end;
+    margin-bottom: 1rem;
+  }
+}
+
 .site-header__name a,
 .site-header__name a:visited,
 [data-theme="dark"] .site-header__name a,
@@ -195,7 +297,7 @@ img {
   font-style: italic;
 }
 
-.site-header__bio > :first-child {
+.site-header__bio > :first-child:not(.statement) {
   margin-top: 0.75rem;
 }
 
@@ -805,6 +907,11 @@ a:hover {
   --frame: #262626;
   --ground: #000000;
   color: #f0f0f0;
+}
+
+html:has(.statement),
+html[data-theme="dark"]:has(.statement) {
+  --frame: #050505;
 }
 
 [data-theme="dark"] a,

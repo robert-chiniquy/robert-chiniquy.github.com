@@ -7,7 +7,10 @@ image_alt: A white San Pedro cactus flower, open, in front of a metal fence
 twitter: robert_chiniquy
 author: Robert Chiniquy
 name: Robert Chiniquy
-bio: mostly stuff about a person, with hope for the world
+bio: |
+  <div class="statement">dominating hierarchies are three-dimensional thinking. higher-dimensional truths are affine. this is a decentralization argument.</div>
+
+  mostly stuff about a person, with hope for the world
 links:
   - label: GitHub
     url: https://github.com/robert-chiniquy

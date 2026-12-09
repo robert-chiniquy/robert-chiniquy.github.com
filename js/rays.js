@@ -1,5 +1,5 @@
 // Light rays in the dark frame around the page, on while <html> has
-// data-rays (the Space key in js/keys.js). A WebGL2 canvas sits behind the
+// data-rays (the r key in js/keys.js). A WebGL2 canvas sits behind the
 // page and redraws a few times a second.
 //
 // The shader is the underwater-rays part of a Ghostty terminal shader of mine,
@@ -215,6 +215,7 @@ void main() {
   var gl = null;
   var loc = null;
   var timer = 0;
+  var frame = null;
   // Shader time and the wall-clock moment it was last advanced, in seconds.
   var t = 0;
   var last = 0;
@@ -268,8 +269,7 @@ void main() {
     return true;
   }
 
-  // The frame color (html's background) as 0..1 RGB, read each frame so a
-  // theme switch with the d key carries over.
+  // The frame color (html's background) as 0..1 RGB.
   function frameColor() {
     var probe = getComputedStyle(root).backgroundColor.match(/\d+(\.\d+)?/g);
     return [probe[0] / 255, probe[1] / 255, probe[2] / 255];
@@ -290,14 +290,15 @@ void main() {
     gl.uniform2f(loc.res, window.innerWidth * dpr, window.innerHeight * dpr);
     gl.uniform1f(loc.scale, SCALE);
     gl.uniform1f(loc.time, t);
-    gl.uniform3fv(loc.frame, frameColor());
+    if (!frame) {
+      frame = frameColor();
+    }
+    gl.uniform3fv(loc.frame, frame);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   function tick() {
-    if (!document.hidden) {
-      draw();
-    }
+    draw();
     timer = setTimeout(tick, FRAME_MS);
   }
 
@@ -316,10 +317,21 @@ void main() {
       // loads instead of starting over, then ease the speed up from zero.
       last = startedAt = Date.now() / 1000;
       t = (last % 7200) * TIME_SCALE;
-      tick();
+      if (!document.hidden) {
+        tick();
+      }
     }
   }
 
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-rays"] });
+  new MutationObserver(function () { frame = null; }).observe(root, {
+    attributes: true, attributeFilter: ["data-theme"]
+  });
+  document.addEventListener("visibilitychange", function () {
+    clearTimeout(timer);
+    if (!document.hidden && canvas && root.hasAttribute("data-rays")) {
+      tick();
+    }
+  });
   sync();
 })();

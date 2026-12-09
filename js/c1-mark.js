@@ -43,7 +43,7 @@ void main() {
 }
 `;
 
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function compile(gl, type, src) {
     var s = gl.createShader(type);
@@ -111,16 +111,26 @@ void main() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
+    var timer;
     function tick() {
       if (visible && !document.hidden) {
         draw();
       }
-      setTimeout(tick, FRAME_MS);
+      timer = setTimeout(tick, FRAME_MS);
     }
 
     box.append(canvas);
     box.classList.add("c1-mark--drawn");
-    if (still) {
+    function syncMotion() {
+      clearTimeout(timer);
+      if (motion.matches) {
+        draw();
+      } else {
+        tick();
+      }
+    }
+    motion.addEventListener("change", syncMotion);
+    if (motion.matches) {
       draw();
     } else {
       tick();
