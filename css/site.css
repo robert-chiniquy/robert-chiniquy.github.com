@@ -121,12 +121,10 @@ img {
   margin-top: 1rem;
 }
 
-/* `overflow: clip` in place of the card's `hidden`: a box that hides
-   overflow loses its automatic minimum height, and the ratio would then cut
-   off text on a narrow screen. */
+/* Visible overflow lets the text determine the minimum height on narrow screens. */
 .site-header__card .card {
   aspect-ratio: 1.91 / 1;
-  overflow: clip;
+  overflow: visible;
 }
 
 .site-header__card .card__text {
