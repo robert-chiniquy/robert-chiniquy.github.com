@@ -228,6 +228,11 @@ body:has(.statement)::before {
 
 @supports (animation-timeline: scroll()) and (animation-range: 0px 160px) {
   @media (prefers-reduced-motion: no-preference) {
+    /* The shrinking gap must not make scroll anchoring move the viewport. */
+    html:has(.statement) {
+      overflow-anchor: none;
+    }
+
     .statement {
       animation: close-statement-gap linear both;
       animation-timeline: scroll(root);
