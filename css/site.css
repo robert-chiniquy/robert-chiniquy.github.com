@@ -210,7 +210,7 @@ body:has(.statement)::before {
   max-width: 64rem;
   margin: 0 0 1.5rem;
   padding: clamp(2rem, 6vw, 5rem);
-  padding-top: clamp(1.6rem, 4.8vw, 4rem);
+  padding-top: clamp(1.12rem, 3.36vw, 2.8rem);
   padding-left: calc(clamp(2rem, 6vw, 5rem) + 0.6em);
   background: #000;
   color: #aaa;
